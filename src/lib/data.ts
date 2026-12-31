@@ -2,7 +2,7 @@ import { SEED_ARTICLES, SEED_CATEGORIES, SEED_COMMENTS } from "./seed-data";
 import { createSupabaseServerClient } from "./supabase/server";
 import type { Article, Category, CommentItem } from "./types";
 
-/** Lấy danh sách chuyên mục (Supabase hoặc dữ liệu mẫu dự phòng) */
+/** Lấy danh sách chuyên mục (Supabase khi đã cấu hình, hoặc dữ liệu mẫu khi chưa kết nối) */
 export async function getCategories(): Promise<Category[]> {
   try {
     const supabase = await createSupabaseServerClient();
@@ -13,10 +13,10 @@ export async function getCategories(): Promise<Category[]> {
       .select("*")
       .order("sort_order", { ascending: true });
 
-    if (error || !data || data.length === 0) return SEED_CATEGORIES;
+    if (error || !data) return [];
     return data as Category[];
   } catch {
-    return SEED_CATEGORIES;
+    return [];
   }
 }
 
@@ -37,10 +37,10 @@ export async function getPublishedArticles(): Promise<Article[]> {
       .order("published_at", { ascending: false })
       .order("id", { ascending: false });
 
-    if (error || !data) return SEED_ARTICLES;
+    if (error || !data) return [];
     return data as Article[];
   } catch {
-    return SEED_ARTICLES;
+    return [];
   }
 }
 
@@ -62,7 +62,7 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     if (error || !data) return null;
     return data as Article;
   } catch {
-    return SEED_ARTICLES.find((a) => a.slug === slug) || null;
+    return null;
   }
 }
 

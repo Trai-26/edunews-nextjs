@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Lock, LogIn, ShieldCheck } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const configured = isSupabaseConfigured();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,7 +21,9 @@ export default function AdminLoginPage() {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      router.push("/admin");
+      setError(
+        "Chưa cấu hình Supabase (NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY hoặc ANON_KEY)."
+      );
       return;
     }
 
@@ -57,6 +61,17 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
+        {!configured && (
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs font-medium text-amber-900">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <span>
+              Hệ thống chưa cấu hình biến môi trường Supabase. Vui lòng kiểm tra{" "}
+              <code>.env.local</code> hoặc Vercel Environment Variables rồi{" "}
+              <strong>Redeploy</strong>.
+            </span>
+          </div>
+        )}
+
         {error && (
           <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -72,10 +87,11 @@ export default function AdminLoginPage() {
             <input
               type="email"
               required
+              disabled={!configured}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@edunews.vn"
-              className="w-full rounded-lg border border-[var(--edu-border)] bg-[var(--edu-surface-alt)] px-3 py-2.5 text-sm text-[var(--edu-text)] outline-none focus:border-[var(--edu-primary)] focus:bg-[var(--edu-surface)]"
+              className="w-full rounded-lg border border-[var(--edu-border)] bg-[var(--edu-surface-alt)] px-3 py-2.5 text-sm text-[var(--edu-text)] outline-none focus:border-[var(--edu-primary)] focus:bg-[var(--edu-surface)] disabled:opacity-60"
             />
           </div>
 
@@ -88,17 +104,18 @@ export default function AdminLoginPage() {
               <input
                 type="password"
                 required
+                disabled={!configured}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-[var(--edu-border)] bg-[var(--edu-surface-alt)] py-2.5 pl-9 pr-3 text-sm text-[var(--edu-text)] outline-none focus:border-[var(--edu-primary)] focus:bg-[var(--edu-surface)]"
+                className="w-full rounded-lg border border-[var(--edu-border)] bg-[var(--edu-surface-alt)] py-2.5 pl-9 pr-3 text-sm text-[var(--edu-text)] outline-none focus:border-[var(--edu-primary)] focus:bg-[var(--edu-surface)] disabled:opacity-60"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !configured}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--edu-primary)] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" />
