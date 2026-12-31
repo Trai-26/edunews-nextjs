@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --edu-primary: #0d47a1;
+  --edu-primary-dark: #08306b;
+  --edu-primary-light: #e8f0fe;
+  --edu-accent: #dc3545;
+  --edu-accent-orange: #f57c00;
+  --edu-bg: #f8f9fa;
+  --edu-surface: #ffffff;
+  --edu-surface-alt: #f1f4f9;
+  --edu-text: #1f2937;
+  --edu-text-muted: #64748b;
+  --edu-border: #e2e8f0;
+  --edu-navbar-bg: #0d47a1;
+  --edu-footer-bg: #0b254a;
+}
+
+[data-theme="dark"] {
+  --edu-primary: #60a5fa;
+  --edu-primary-dark: #3b82f6;
+  --edu-primary-light: rgba(96, 165, 250, 0.16);
+  --edu-accent: #ef5350;
+  --edu-accent-orange: #ffa726;
+  --edu-bg: #0f172a;
+  --edu-surface: #1e293b;
+  --edu-surface-alt: #263349;
+  --edu-text: #f1f5f9;
+  --edu-text-muted: #94a3b8;
+  --edu-border: #334155;
+  --edu-navbar-bg: #0b254a;
+  --edu-footer-bg: #071326;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--edu-primary);
+  --color-bg: var(--edu-bg);
+  --color-surface: var(--edu-surface);
+  --color-surface-alt: var(--edu-surface-alt);
+  --color-text: var(--edu-text);
+  --color-muted: var(--edu-text-muted);
+  --color-border: var(--edu-border);
+  --font-sans: var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-merriweather), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--edu-bg);
+  color: var(--edu-text);
+  font-family: var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+/* Định dạng nội dung bài viết chi tiết */
+.article-prose {
+  line-height: 1.85;
+  color: var(--edu-text);
+}
+
+.article-prose p {
+  margin-bottom: 1.15rem;
+}
+
+.article-prose h2,
+.article-prose h3 {
+  font-size: 1.25em;
+  font-weight: 700;
+  color: var(--edu-primary);
+  margin: 1.6rem 0 0.7rem;
+}
+
+.article-prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.article-prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.article-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.article-prose blockquote {
+  border-left: 4px solid var(--edu-accent-orange);
+  background-color: var(--edu-surface-alt);
+  padding: 0.9rem 1.2rem;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  margin: 1.35rem 0;
+}
+
+.article-prose img {
+  border-radius: 8px;
+  margin: 1rem auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

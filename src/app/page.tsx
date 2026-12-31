@@ -1,103 +1,153 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ChevronRight, Clock, Flame } from "lucide-react";
+import { ArticleGridCard, ArticleHorizontalCard } from "@/components/ArticleCards";
+import { BreakingTicker } from "@/components/BreakingTicker";
+import { CategoryIcon } from "@/components/CategoryIcon";
+import { HeroSlider } from "@/components/HeroSlider";
+import { SafeImage } from "@/components/SafeImage";
+import { Sidebar } from "@/components/Sidebar";
+import { getCategories, getCategoryName, getPublishedArticles } from "@/lib/data";
+import { formatDateVN } from "@/lib/utils";
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const [categories, articles] = await Promise.all([
+    getCategories(),
+    getPublishedArticles(),
+  ]);
+
+  const featured = articles.filter((a) => a.featured).slice(0, 5);
+  const sliderArticles = featured.length > 0 ? featured : articles.slice(0, 4);
+  const hotArticles = articles.filter((a) => a.is_hot).slice(0, 4);
+  const rightHotList = hotArticles.length > 0 ? hotArticles : articles.slice(0, 4);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div>
+      <BreakingTicker articles={rightHotList} />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {/* Top News: Slider 8 cột + 4 Tin nóng 4 cột */}
+      <section className="mb-10 grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <HeroSlider articles={sliderArticles} categories={categories} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+        <div className="lg:col-span-4">
+          <div className="flex h-full flex-col rounded-xl border border-[var(--edu-border)] bg-[var(--edu-surface)] p-4 shadow-sm lg:h-[440px]">
+            <div className="mb-3 flex items-center justify-between border-b-2 border-[#dc3545] pb-2">
+              <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-[#dc3545]">
+                <Flame className="h-4 w-4" /> Tiêu điểm nóng
+              </h2>
+              <Link
+                href="/chuyen-muc"
+                className="text-xs font-semibold text-[var(--edu-text-muted)] hover:text-[var(--edu-primary)]"
+              >
+                Tất cả
+              </Link>
+            </div>
+
+            <div className="flex flex-1 flex-col justify-between gap-3">
+              {rightHotList.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/bai-viet/${item.slug}`}
+                  className="group flex items-start gap-3 border-b border-dashed border-[var(--edu-border)] pb-3 last:border-b-0 last:pb-0"
+                >
+                  <div className="h-[72px] w-28 shrink-0 overflow-hidden rounded-md bg-[var(--edu-surface-alt)]">
+                    <SafeImage
+                      src={item.image_url}
+                      alt={item.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-[var(--edu-text)] transition group-hover:text-[var(--edu-primary)]">
+                      {item.title}
+                    </h3>
+                    <div className="mt-1 flex items-center gap-2 text-[11px] text-[var(--edu-text-muted)]">
+                      <span className="font-semibold text-[var(--edu-primary)]">
+                        {getCategoryName(categories, item.category_slug)}
+                      </span>
+                      <span>{formatDateVN(item.published_at)}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Nội dung chính & Sidebar */}
+      <div className="grid gap-7 lg:grid-cols-12">
+        <div className="space-y-10 lg:col-span-8">
+          {/* Tin mới nhất */}
+          <section>
+            <div className="relative mb-5 flex items-center justify-between border-b-2 border-[var(--edu-border)] pb-2.5">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold uppercase tracking-tight text-[var(--edu-primary)]">
+                <Clock className="h-5 w-5" /> Tin mới nhất
+              </h2>
+              <Link
+                href="/chuyen-muc"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--edu-text-muted)] hover:text-[var(--edu-primary)]"
+              >
+                Xem tất cả <ChevronRight className="h-4 w-4" />
+              </Link>
+              <span className="absolute -bottom-[2px] left-0 h-[2px] w-20 bg-[var(--edu-primary)]" />
+            </div>
+
+            <div className="space-y-4">
+              {articles.slice(0, 4).map((article) => (
+                <ArticleHorizontalCard
+                  key={article.id}
+                  article={article}
+                  categories={categories}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* Khối tin theo từng chuyên mục */}
+          {categories.map((cat) => {
+            const catArticles = articles
+              .filter((a) => a.category_slug === cat.slug)
+              .slice(0, 2);
+            if (catArticles.length === 0) return null;
+
+            return (
+              <section key={cat.slug}>
+                <div className="relative mb-5 flex items-center justify-between border-b-2 border-[var(--edu-border)] pb-2.5">
+                  <h2 className="flex items-center gap-2 text-lg font-extrabold uppercase tracking-tight text-[var(--edu-primary)]">
+                    <CategoryIcon name={cat.icon} className="h-5 w-5" />
+                    {cat.name}
+                  </h2>
+                  <Link
+                    href={`/chuyen-muc/${cat.slug}`}
+                    className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--edu-text-muted)] hover:text-[var(--edu-primary)]"
+                  >
+                    Xem thêm <ChevronRight className="h-4 w-4" />
+                  </Link>
+                  <span className="absolute -bottom-[2px] left-0 h-[2px] w-20 bg-[var(--edu-primary)]" />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {catArticles.map((article) => (
+                    <ArticleGridCard
+                      key={article.id}
+                      article={article}
+                      categories={categories}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <div className="lg:col-span-4">
+          <Sidebar articles={articles} />
+        </div>
+      </div>
     </div>
   );
 }
